@@ -20,6 +20,23 @@ public final class PermissionFilter {
                 return PackageManager.PERMISSION_DENIED;
             }
         }
+        useLegacyStorageForMedia(args);
         return null;
+    }
+
+    /**
+     * The host targets an old API level, so what Android really grants it for media is the legacy
+     * storage permission. Android 13+ apps ask about READ_MEDIA_* instead, and newer releases do
+     * so through calls (checkPermissionForDevice) that the per-method hooks do not cover. Asking
+     * the system about the legacy permission gives them the host's real answer.
+     */
+    private static void useLegacyStorageForMedia(Object[] args) {
+        for (int i = 0; i < args.length; i++) {
+            if ("android.permission.READ_MEDIA_AUDIO".equals(args[i])
+                    || "android.permission.READ_MEDIA_VIDEO".equals(args[i])
+                    || "android.permission.READ_MEDIA_IMAGES".equals(args[i])) {
+                args[i] = "android.permission.READ_EXTERNAL_STORAGE";
+            }
+        }
     }
 }

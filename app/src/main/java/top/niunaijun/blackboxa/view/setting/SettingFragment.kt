@@ -1,6 +1,7 @@
 package top.niunaijun.blackboxa.view.setting
 
 import android.os.Bundle
+import android.view.View
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import top.niunaijun.blackbox.BlackBoxCore
@@ -44,6 +45,13 @@ class SettingFragment : PreferenceFragmentCompat() {
             disableFlagSecurePreference
         }
 
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // The cards separate the rows; the default dividers are not needed.
+        setDivider(null)
+        setDividerHeight(0)
     }
 
     private fun initGms() {

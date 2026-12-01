@@ -395,6 +395,9 @@ class AppsRepository {
                     if (URLUtil.isValidUrl(source)) {
                         val uri = Uri.parse(source)
                         blackBoxCore.installPackageAsUser(uri, userId)
+                    } else if (source.startsWith("/")) {
+                        // The inspected copy of a picked APK.
+                        blackBoxCore.installPackageAsUser(File(source), userId)
                     } else {
                         blackBoxCore.installPackageAsUser(source, userId)
                     }

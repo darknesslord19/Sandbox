@@ -42,6 +42,11 @@ public class ActivityManagerCommonProxy {
                 return method.invoke(who, args);
             }
             if (ComponentUtils.isRequestInstall(intent)) {
+                if (top.niunaijun.blackbox.sandbox.SecuritySettings.get(
+                        top.niunaijun.blackbox.sandbox.SecuritySettings.Option.BLOCK_GUEST_INSTALL)) {
+                    Slog.w(TAG, "Blocked a package install request from a virtual app");
+                    return 0;
+                }
                 File file = FileProviderHandler.convertFile(BActivityThread.getApplication(), intent.getData());
                 
                 
@@ -138,6 +143,16 @@ public class ActivityManagerCommonProxy {
             String[] resolvedTypes = (String[]) args[index++];
             IBinder resultTo = (IBinder) args[index++];
             Bundle options = (Bundle) args[index];
+
+            if (top.niunaijun.blackbox.sandbox.SecuritySettings.get(
+                    top.niunaijun.blackbox.sandbox.SecuritySettings.Option.BLOCK_GUEST_INSTALL)) {
+                for (Intent intent : intents) {
+                    if (ComponentUtils.isRequestInstall(intent)) {
+                        Slog.w(TAG, "Blocked a package install request from a virtual app");
+                        return 0;
+                    }
+                }
+            }
             
             if (!ComponentUtils.isSelf(intents)) {
                 return method.invoke(who, args);

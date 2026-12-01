@@ -16,6 +16,7 @@ import cbfg.rvadapter.RVAdapter
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import top.niunaijun.blackboxa.databinding.SheetAppActionsBinding
+import top.niunaijun.blackboxa.security.InstallGuard
 import com.afollestad.materialdialogs.MaterialDialog
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackboxa.R
@@ -417,8 +418,14 @@ class AppsFragment : Fragment() {
 
     fun installApk(source: String) {
         try {
-            showLoading()
-            viewModel.install(source, userID)
+            InstallGuard.run(
+                this, source, userID,
+                onBusy = { busy -> if (busy) showLoading() else hideLoading() },
+                install = { checked ->
+                    showLoading()
+                    viewModel.install(checked, userID)
+                }
+            )
         } catch (e: Exception) {
             Log.e(TAG, "Error installing APK: ${e.message}")
             hideLoading()

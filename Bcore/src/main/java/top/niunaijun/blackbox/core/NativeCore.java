@@ -34,6 +34,8 @@ public class NativeCore {
 
     public static native void hideXposed();
 
+    public static native boolean blockNetwork();
+
     /** mode: SandboxPolicy.TIME_*; millis: fixed instant (frozen) or offset (shifted). */
     public static native boolean setTimeSpoof(int mode, long millis);
 

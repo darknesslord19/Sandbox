@@ -8,12 +8,17 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import top.niunaijun.blackboxa.databinding.SheetMainMenuBinding
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.edit
 import androidx.viewpager2.widget.ViewPager2
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.input.input
 import top.niunaijun.blackbox.BlackBoxCore
+import top.niunaijun.blackbox.sandbox.SecuritySettings
 import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.app.App
 import top.niunaijun.blackboxa.app.AppManager
@@ -24,6 +29,7 @@ import top.niunaijun.blackboxa.view.apps.AppsFragment
 import top.niunaijun.blackboxa.view.base.LoadingActivity
 import top.niunaijun.blackboxa.view.fake.FakeManagerActivity
 import top.niunaijun.blackboxa.view.list.ListActivity
+import top.niunaijun.blackboxa.view.security.SecurityActivity
 import top.niunaijun.blackboxa.view.setting.SettingActivity
 
 class MainActivity : LoadingActivity() {
@@ -64,7 +70,9 @@ class MainActivity : LoadingActivity() {
             initToolbarSubTitle()
 
             
-            checkStoragePermission()
+            if (SecuritySettings.get(SecuritySettings.Option.ALL_FILES_ACCESS)) {
+                checkStoragePermission()
+            }
 
             
             if (AppManager.mBlackBoxLoader.useVpnNetwork()) {
@@ -401,31 +409,54 @@ class MainActivity : LoadingActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        try {
-            when (item.itemId) {
-                R.id.main_git -> {
-                    val intent =
-                            Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse("https://github.com/ALEX5402/NewBlackbox")
-                            )
-                    startActivity(intent)
-                }
-                R.id.main_setting -> {
-                    SettingActivity.start(this)
-                }
-                R.id.fake_location -> {
-                    
-                    val intent = Intent(this, FakeManagerActivity::class.java)
-                    intent.putExtra("userID", 0)
-                    startActivity(intent)
-                }
-            }
-
-            return true
-        } catch (e: Exception) {
-            Log.e(TAG, "Error handling menu item selection: ${e.message}")
-            return false
+        when (item.itemId) {
+            R.id.main_security -> SecurityActivity.start(this)
+            R.id.main_more -> showMainMenu()
+            else -> return super.onOptionsItemSelected(item)
         }
+        return true
+    }
+
+    private var menuSheet: BottomSheetDialog? = null
+
+    private fun showMainMenu() {
+        if (menuSheet?.isShowing == true) return
+        val sheet = BottomSheetDialog(this)
+        val view = SheetMainMenuBinding.inflate(layoutInflater)
+
+        fun action(target: View, block: () -> Unit) = target.setOnClickListener {
+            sheet.dismiss()
+            try {
+                block()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error handling menu action: ${e.message}")
+            }
+        }
+        action(view.menuSettings) { SettingActivity.start(this) }
+        action(view.menuLocation) {
+            startActivity(
+                    Intent(this, FakeManagerActivity::class.java).putExtra("userID", currentUser)
+            )
+        }
+        action(view.menuSource) {
+            startActivity(
+                    Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/ALEX5402/NewBlackbox")
+                    )
+            )
+        }
+
+        sheet.setContentView(view.root)
+        sheet.behavior.skipCollapsed = true
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        menuSheet = sheet
+        sheet.show()
+    }
+
+    override fun onDestroy() {
+        menuSheet?.dismiss()
+        menuSheet = null
+        super.onDestroy()
     }
 }

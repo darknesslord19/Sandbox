@@ -160,6 +160,7 @@ class SandboxSettingsActivity : AppCompatActivity() {
     }
 
     private fun icon(group: SandboxPolicy.Group) = when (group) {
+        SandboxPolicy.Group.NETWORK -> R.drawable.ic_sb_network
         SandboxPolicy.Group.LOCATION -> R.drawable.ic_sb_location
         SandboxPolicy.Group.CAMERA -> R.drawable.ic_sb_camera
         SandboxPolicy.Group.MICROPHONE -> R.drawable.ic_sb_mic
@@ -171,6 +172,7 @@ class SandboxSettingsActivity : AppCompatActivity() {
     }
 
     private fun label(group: SandboxPolicy.Group) = when (group) {
+        SandboxPolicy.Group.NETWORK -> R.string.block_network
         SandboxPolicy.Group.LOCATION -> R.string.block_location
         SandboxPolicy.Group.CAMERA -> R.string.block_camera
         SandboxPolicy.Group.MICROPHONE -> R.string.block_microphone

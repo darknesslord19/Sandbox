@@ -14,6 +14,7 @@
 #include <Hook/DexFileHook.h>
 #include <Hook/RuntimeHook.h>
 #include <Hook/TimeHook.h>
+#include <Hook/NetHook.h>
 #include "Utils/HexDump.h"
 #include "hidden_api.h"
 
@@ -136,7 +137,12 @@ jboolean setTimeSpoof(JNIEnv *env, jclass clazz, jint mode, jlong millis) {
     return TimeHook::install(mode, millis) ? JNI_TRUE : JNI_FALSE;
 }
 
+jboolean blockNetwork(JNIEnv *env, jclass clazz) {
+    return NetHook::install() ? JNI_TRUE : JNI_FALSE;
+}
+
 static JNINativeMethod gMethods[] = {
+        {"blockNetwork", "()Z",                                   (void *) blockNetwork},
         {"setTimeSpoof", "(IJ)Z",                                 (void *) setTimeSpoof},
         {"disableHiddenApi", "()Z",                               (void *) disableHiddenApi},
         {"disableResourceLoading", "()Z",                         (void *) disableResourceLoading},

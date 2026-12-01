@@ -23,6 +23,8 @@ public final class SandboxPolicy {
     public static final int TIME_SHIFTED = 2;
 
     public enum Group {
+        /** Enforced natively on sockets, not through a permission check. */
+        NETWORK,
         LOCATION("android.permission.ACCESS_FINE_LOCATION",
                 "android.permission.ACCESS_COARSE_LOCATION",
                 "android.permission.ACCESS_BACKGROUND_LOCATION"),

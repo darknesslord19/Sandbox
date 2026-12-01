@@ -406,6 +406,7 @@ public class BActivityThread extends IBActivityThread.Stub {
         NativeCore.init(Build.VERSION.SDK_INT);
         assert packageContext != null;
         IOCore.get().enableRedirect(packageContext);
+        applyNetworkPolicy();
         applyTimePolicy();
 
         AppBindData bindData = new AppBindData();
@@ -491,6 +492,13 @@ public class BActivityThread extends IBActivityThread.Stub {
     }
     
     
+    private void applyNetworkPolicy() {
+        if (SandboxPolicy.current().isBlocked(SandboxPolicy.Group.NETWORK)
+                && !NativeCore.blockNetwork()) {
+            throw new RuntimeException("Network block could not be installed");
+        }
+    }
+
     private void applyTimePolicy() {
         SandboxPolicy policy = SandboxPolicy.current();
         if (policy.timeMode == SandboxPolicy.TIME_REAL) return;

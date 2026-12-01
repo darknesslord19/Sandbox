@@ -1,36 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-
-
-    <PreferenceCategory app:title="@string/other">
+    <PreferenceCategory
+        app:layout="@layout/pref_header"
+        app:title="@string/set_google">
 
         <Preference
-                android:key="gms_manager"
-                android:title="@string/gms_manager"
-                android:summary="@string/jump_gms"/>
-
-
-
-        <SwitchPreferenceCompat
-                app:key="root_hide"
-                app:title="@string/hide_root" />
-
-        <SwitchPreferenceCompat
-                app:key="daemon_enable"
-                app:title="@string/daemon_enable" />
-
-        <SwitchPreferenceCompat
-                app:key="use_vpn_network"
-                app:title="@string/use_vpn_network"
-                app:summary="@string/use_vpn_network_summary" />
-
-        <SwitchPreferenceCompat
-                app:key="disable_flag_secure"
-                app:title="@string/disable_flag_secure"
-                app:summary="@string/disable_flag_secure_summary" />
+            app:icon="@drawable/ic_sb_google"
+            app:key="gms_manager"
+            app:layout="@layout/pref_card"
+            app:summary="@string/jump_gms"
+            app:title="@string/gms_manager" />
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        app:layout="@layout/pref_header"
+        app:title="@string/set_compat">
+
+        <SwitchPreferenceCompat
+            app:icon="@drawable/ic_sb_root"
+            app:key="root_hide"
+            app:layout="@layout/pref_card"
+            app:summary="@string/hide_root_summary"
+            app:title="@string/hide_root" />
+
+        <SwitchPreferenceCompat
+            app:icon="@drawable/ic_sb_daemon"
+            app:key="daemon_enable"
+            app:layout="@layout/pref_card"
+            app:summary="@string/daemon_summary"
+            app:title="@string/daemon_enable" />
+
+        <SwitchPreferenceCompat
+            app:icon="@drawable/ic_sb_network"
+            app:key="use_vpn_network"
+            app:layout="@layout/pref_card"
+            app:summary="@string/use_vpn_network_summary"
+            app:title="@string/use_vpn_network" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:layout="@layout/pref_header"
+        app:title="@string/set_screen">
+
+        <SwitchPreferenceCompat
+            app:icon="@drawable/ic_sb_screen"
+            app:key="disable_flag_secure"
+            app:layout="@layout/pref_card"
+            app:summary="@string/disable_flag_secure_summary"
+            app:title="@string/disable_flag_secure" />
+
+    </PreferenceCategory>
 </PreferenceScreen>

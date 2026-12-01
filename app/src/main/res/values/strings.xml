@@ -158,4 +158,8 @@
     <string name="host_permission_denied">Some Android permissions were not granted. You can grant them from the app\'s rules screen.</string>
     <string name="vpn_warning">This is a VPN app. VPN is not supported inside the sandbox and the app may freeze. Install it on your phone normally.</string>
     <string name="risk_vpn">VPN service (not supported in the sandbox)</string>
+    <string name="menu_report">Save error report</string>
+    <string name="menu_report_desc">Use after a freeze or crash</string>
+    <string name="report_saved">Report saved</string>
+    <string name="report_failed">Could not save the report</string>
 </resources>

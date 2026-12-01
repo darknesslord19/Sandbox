@@ -145,4 +145,8 @@
     <string name="host_permission_denied">Bazı Android izinleri verilmedi. Uygulamanın kurallar ekranından verebilirsin.</string>
     <string name="vpn_warning">Bu bir VPN uygulaması. Sandbox içinde VPN desteklenmiyor, uygulama donabilir. Telefonuna normal şekilde kur.</string>
     <string name="risk_vpn">VPN hizmeti (sandbox içinde desteklenmiyor)</string>
+    <string name="menu_report">Hata raporu kaydet</string>
+    <string name="menu_report_desc">Donma veya çökmeden sonra kullan</string>
+    <string name="report_saved">Rapor kaydedildi</string>
+    <string name="report_failed">Rapor kaydedilemedi</string>
 </resources>

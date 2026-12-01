@@ -17,6 +17,12 @@ import androidx.core.content.edit
 import androidx.viewpager2.widget.ViewPager2
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.input.input
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import top.niunaijun.blackboxa.util.DiagReport
+import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackbox.sandbox.SecuritySettings
 import top.niunaijun.blackboxa.R
@@ -419,6 +425,26 @@ class MainActivity : LoadingActivity() {
 
     private var menuSheet: BottomSheetDialog? = null
 
+    private val reportTarget =
+            registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+                if (uri == null) return@registerForActivityResult
+                val context = applicationContext
+                lifecycleScope.launch {
+                    val saved = withContext(Dispatchers.IO) {
+                        try {
+                            context.contentResolver.openOutputStream(uri)?.let {
+                                DiagReport.write(context, it)
+                                true
+                            } ?: false
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Cannot write report: ${e.message}")
+                            false
+                        }
+                    }
+                    toast(if (saved) R.string.report_saved else R.string.report_failed)
+                }
+            }
+
     private fun showMainMenu() {
         if (menuSheet?.isShowing == true) return
         val sheet = BottomSheetDialog(this)
@@ -438,6 +464,7 @@ class MainActivity : LoadingActivity() {
                     Intent(this, FakeManagerActivity::class.java).putExtra("userID", currentUser)
             )
         }
+        action(view.menuReport) { reportTarget.launch("dark-sandbox-rapor.txt") }
         action(view.menuSource) {
             startActivity(
                     Intent(

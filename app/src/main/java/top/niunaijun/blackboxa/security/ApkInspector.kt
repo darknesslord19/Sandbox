@@ -3,6 +3,7 @@ package top.niunaijun.blackboxa.security
 import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.webkit.URLUtil
 import top.niunaijun.blackboxa.R
@@ -19,6 +20,7 @@ object ApkInspector {
     data class Report(
         val packageName: String,
         val label: String,
+        val icon: Drawable?,
         /** What must be installed: the very file that was inspected when it came from storage. */
         val installSource: String,
         val sha256: String,
@@ -112,6 +114,7 @@ object ApkInspector {
         return Report(
             packageName = info.packageName,
             label = info.applicationInfo?.loadLabel(pm)?.toString() ?: info.packageName,
+            icon = info.applicationInfo?.loadIcon(pm),
             installSource = installSource,
             sha256 = apk.inputStream().use { digest(it) },
             signerSha256 = info.signatures?.firstOrNull()?.let {

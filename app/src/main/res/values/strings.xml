@@ -145,4 +145,7 @@
     <string name="set_screen">Screen</string>
     <string name="hide_root_summary">Hides common root files from virtual apps</string>
     <string name="daemon_summary">Keeps the sandbox service running in the background</string>
+    <string name="report_virustotal">Check on VirusTotal</string>
+    <string name="report_details_show">Show technical details</string>
+    <string name="report_details_hide">Hide technical details</string>
 </resources>

@@ -132,4 +132,7 @@
     <string name="add_shortcut_fail_msg">Eklenmediyse sistem ayarlarından Dark Sandbox için kısayol oluşturma iznini aç.</string>
     <string name="cannot_create_shortcut">Bu ana ekran kısayol oluşturmayı desteklemiyor</string>
     <string name="remove_success">Kaldırıldı</string>
+    <string name="report_virustotal">VirusTotal’da sorgula</string>
+    <string name="report_details_show">Teknik ayrıntıları göster</string>
+    <string name="report_details_hide">Teknik ayrıntıları gizle</string>
 </resources>

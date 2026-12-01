@@ -4,6 +4,7 @@ import android.app.AppOpsManager;
 import android.content.Context;
 import android.os.IBinder;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
 import black.android.app.BRAppOpsManager;
@@ -44,49 +45,97 @@ public class IAppOpsManagerProxy extends BinderInvocationStub {
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         String methodName = method.getName();
-        
-        
-        
-        if (methodName.startsWith("check") || 
-            methodName.startsWith("note") || 
-            methodName.startsWith("start")) {
-            Slog.d(TAG, "AppOps invoke: Bypassing system for " + methodName + ", allowing operation");
-            return AppOpsManager.MODE_ALLOWED;
+
+        // Answered here so that the system never sees the virtual package. The answer must have
+        // the method's own return type: on Android 11+ note/start return objects, not ints.
+        if (methodName.startsWith("check") ||
+            methodName.startsWith("note") ||
+            methodName.startsWith("start") ||
+            methodName.startsWith("finish")) {
+            Object result = allowedResult(method, args);
+            if (result != NO_ANSWER) {
+                return result;
+            }
         }
-        
-        
-        if (methodName.startsWith("finish")) {
-            Slog.d(TAG, "AppOps invoke: Bypassing system for " + methodName);
-            return null;
-        }
-        
-        
+
         try {
             MethodParameterUtils.replaceFirstAppPkg(args);
             MethodParameterUtils.replaceLastUid(args);
             return super.invoke(proxy, method, args);
-        } catch (SecurityException e) {
-            
-            Slog.w(TAG, "AppOps invoke: SecurityException caught for " + methodName + ", allowing operation", e);
-            return AppOpsManager.MODE_ALLOWED;
-        } catch (Exception e) {
-            Slog.e(TAG, "AppOps invoke: Error in method " + methodName, e);
-            
-            return AppOpsManager.MODE_ALLOWED;
+        } catch (Throwable e) {
+            Slog.w(TAG, "AppOps invoke: error in " + methodName, e);
+            Object result = allowedResult(method, args);
+            if (result != NO_ANSWER) {
+                return result;
+            }
+            throw e;
+        }
+    }
+
+    private static final Object NO_ANSWER = new Object();
+
+    /** An "allowed" answer matching the return type, or NO_ANSWER if none can be built. */
+    private static Object allowedResult(Method method, Object[] args) {
+        Class<?> type = method.getReturnType();
+        if (type == int.class) return AppOpsManager.MODE_ALLOWED;
+        if (type == void.class) return null;
+        if ("android.app.SyncNotedAppOp".equals(type.getName())) {
+            Object noted = newSyncNotedAppOp(type, args);
+            return noted != null ? noted : NO_ANSWER;
+        }
+        return NO_ANSWER;
+    }
+
+    /**
+     * The constructor differs between releases. The fullest one that starts with
+     * (int opMode, int opCode) is used; any further strings are the tag and the package.
+     */
+    private static Object newSyncNotedAppOp(Class<?> type, Object[] args) {
+        try {
+            Constructor<?> best = null;
+            for (Constructor<?> candidate : type.getDeclaredConstructors()) {
+                Class<?>[] params = candidate.getParameterTypes();
+                if (params.length >= 2 && params[0] == int.class && params[1] == int.class
+                        && (best == null || params.length > best.getParameterTypes().length)) {
+                    best = candidate;
+                }
+            }
+            if (best == null) return null;
+
+            int opCode = 0;
+            if (args != null) {
+                for (Object arg : args) {
+                    if (arg instanceof Integer) {
+                        opCode = (Integer) arg;
+                        break;
+                    }
+                }
+            }
+            Class<?>[] params = best.getParameterTypes();
+            Object[] values = new Object[params.length];
+            values[0] = AppOpsManager.MODE_ALLOWED;
+            values[1] = opCode;
+            for (int i = 2; i < params.length; i++) {
+                if (params[i] == String.class) {
+                    // Index 2 is the nullable tag; a later string is the non-null package name.
+                    values[i] = i == 2 ? null : BlackBoxCore.getHostPkg();
+                } else if (params[i] == int.class) {
+                    values[i] = 0;
+                } else if (params[i] == boolean.class) {
+                    values[i] = false;
+                }
+            }
+            best.setAccessible(true);
+            return best.newInstance(values);
+        } catch (Throwable e) {
+            Slog.w(TAG, "Cannot build SyncNotedAppOp", e);
+            return null;
         }
     }
 
     @Override
     public boolean isBadEnv() {
         return false;
-    }
-
-    @ProxyMethod("noteProxyOperation")
-    public static class NoteProxyOperation extends MethodHook {
-        @Override
-        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            return AppOpsManager.MODE_ALLOWED;
-        }
     }
 
     @ProxyMethod("checkPackage")
@@ -116,16 +165,6 @@ public class IAppOpsManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             
             Slog.d(TAG, "AppOps CheckOperationForDevice: Bypassing system check, allowing operation");
-            return AppOpsManager.MODE_ALLOWED;
-        }
-    }
-
-    @ProxyMethod("noteOperation")
-    public static class NoteOperation extends MethodHook {
-        @Override
-        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            
-            Slog.d(TAG, "AppOps NoteOperation: Bypassing system check, allowing operation");
             return AppOpsManager.MODE_ALLOWED;
         }
     }

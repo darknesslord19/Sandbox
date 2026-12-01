@@ -4,12 +4,12 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.view.View
 import android.widget.CompoundButton
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.switchmaterial.SwitchMaterial
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackbox.sandbox.SandboxPolicy
 import top.niunaijun.blackboxa.R
@@ -63,19 +63,20 @@ class SandboxSettingsActivity : AppCompatActivity() {
         binding.pickTime.setOnClickListener { pickTime() }
 
         for (group in SandboxPolicy.Group.values()) {
-            val view = SwitchMaterial(this)
-            view.setText(label(group))
-            view.id = View.generateViewId()
-            view.isSaveEnabled = false
-            view.isChecked = savedInstanceState?.getBoolean(group.name)
-                ?: policy.isBlocked(group)
-            val density = resources.displayMetrics.density
-            view.minHeight = (56 * density).toInt()
-            view.textSize = 15f
-            view.setCompoundDrawablesRelativeWithIntrinsicBounds(icon(group), 0, 0, 0)
-            view.compoundDrawablePadding = (16 * density).toInt()
+            val allowed = savedInstanceState?.getBoolean(group.name) ?: !policy.isBlocked(group)
+            val view = PermissionUi.row(this, group, allowed)
             binding.permissions.addView(view)
             switches[group] = view
+        }
+        binding.allowAll.setOnClickListener { switches.values.forEach { it.isChecked = true } }
+        binding.denyAll.setOnClickListener { switches.values.forEach { it.isChecked = false } }
+        binding.androidSettings.setOnClickListener {
+            startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null)
+                )
+            )
         }
         binding.save.setOnClickListener { save() }
         render()
@@ -147,7 +148,8 @@ class SandboxSettingsActivity : AppCompatActivity() {
         }
         policy.timeMode = mode
         policy.blocked.clear()
-        switches.forEach { (group, view) -> if (view.isChecked) policy.blocked.add(group) }
+        switches.forEach { (group, view) -> if (!view.isChecked) policy.blocked.add(group) }
+        policy.reviewed = true
 
         if (!policy.save(packageId, userId)) {
             toast(R.string.sandbox_save_failed)
@@ -157,30 +159,6 @@ class SandboxSettingsActivity : AppCompatActivity() {
         BlackBoxCore.get().stopPackage(packageId, userId)
         toast(R.string.sandbox_saved)
         finish()
-    }
-
-    private fun icon(group: SandboxPolicy.Group) = when (group) {
-        SandboxPolicy.Group.NETWORK -> R.drawable.ic_sb_network
-        SandboxPolicy.Group.LOCATION -> R.drawable.ic_sb_location
-        SandboxPolicy.Group.CAMERA -> R.drawable.ic_sb_camera
-        SandboxPolicy.Group.MICROPHONE -> R.drawable.ic_sb_mic
-        SandboxPolicy.Group.CONTACTS -> R.drawable.ic_sb_contacts
-        SandboxPolicy.Group.CALENDAR -> R.drawable.ic_sb_calendar
-        SandboxPolicy.Group.SMS -> R.drawable.ic_sb_sms
-        SandboxPolicy.Group.CALL_LOG -> R.drawable.ic_sb_call_log
-        SandboxPolicy.Group.PHONE -> R.drawable.ic_sb_phone
-    }
-
-    private fun label(group: SandboxPolicy.Group) = when (group) {
-        SandboxPolicy.Group.NETWORK -> R.string.block_network
-        SandboxPolicy.Group.LOCATION -> R.string.block_location
-        SandboxPolicy.Group.CAMERA -> R.string.block_camera
-        SandboxPolicy.Group.MICROPHONE -> R.string.block_microphone
-        SandboxPolicy.Group.CONTACTS -> R.string.block_contacts
-        SandboxPolicy.Group.CALENDAR -> R.string.block_calendar
-        SandboxPolicy.Group.SMS -> R.string.block_sms
-        SandboxPolicy.Group.CALL_LOG -> R.string.block_call_log
-        SandboxPolicy.Group.PHONE -> R.string.block_phone
     }
 
     companion object {

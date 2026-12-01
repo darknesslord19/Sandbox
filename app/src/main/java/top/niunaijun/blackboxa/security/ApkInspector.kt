@@ -81,7 +81,10 @@ object ApkInspector {
         val contacts = has("READ_CONTACTS")
         val installs = has("REQUEST_INSTALL_PACKAGES")
 
+        val vpn = has("BIND_VPN_SERVICE")
+
         val findings = listOfNotNull(
+            R.string.risk_vpn.takeIf { vpn },
             R.string.risk_accessibility.takeIf { accessibility },
             R.string.risk_admin.takeIf { admin },
             R.string.risk_notifications.takeIf { notifications },
@@ -107,7 +110,7 @@ object ApkInspector {
         val level = when {
             combinations.isNotEmpty() || accessibility || admin -> Level.HIGH
             sms || notifications || overlay || installs || microphone || contacts ||
-                has("READ_CALL_LOG", "MANAGE_EXTERNAL_STORAGE") -> Level.MEDIUM
+                vpn || has("READ_CALL_LOG", "MANAGE_EXTERNAL_STORAGE") -> Level.MEDIUM
             else -> Level.LOW
         }
 

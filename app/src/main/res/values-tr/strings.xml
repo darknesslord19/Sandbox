@@ -33,8 +33,8 @@
     <string name="time_shifted">Seçilen tarihten başlasın, saat aksın (önerilen)</string>
     <string name="time_frozen">Seçilen anda sabit kalsın</string>
     <string name="time_note">Sabit saat bazı uygulamaları dondurabilir. Sunucu saati etkilenmez.</string>
-    <string name="sandbox_permission_title">Engellenen izinler</string>
-    <string name="permission_note">Bu süzgeç bir güvenlik duvarı değildir; native kod aşabilir. Güvenmediğin APK\'ları çalıştırma. Kesin engel için izni Android ayarlarından Dark Sandbox\'a da verme.</string>
+    <string name="sandbox_permission_title">İzinler</string>
+    <string name="permission_note">İçerideki uygulamalar Dark Sandbox\'ın Android izinlerini ortak kullanır; bu yüzden Android izni Dark Sandbox adına sorar. Bu süzgeç, özellikle dosyalarda, bir güvenlik duvarı değildir; native kod aşabilir. Güvenmediğin APK\'ları çalıştırma.</string>
     <string name="block_location">Konum</string>
     <string name="block_camera">Kamera</string>
     <string name="block_microphone">Mikrofon</string>
@@ -135,4 +135,14 @@
     <string name="report_virustotal">VirusTotal’da sorgula</string>
     <string name="report_details_show">Teknik ayrıntıları göster</string>
     <string name="report_details_hide">Teknik ayrıntıları gizle</string>
+    <string name="permission_hint">Açık = uygulama kullanabilir.</string>
+    <string name="block_media">Dosyalar, fotoğraf ve medya</string>
+    <string name="allow_all">Tümüne izin ver</string>
+    <string name="deny_all">Tümünü kapat</string>
+    <string name="android_settings">Android izin ayarları</string>
+    <string name="launch_hint">Bu uygulama aşağıdaki izinleri istiyor. Güvenlik için kapalılar. İhtiyacı olanları aç.</string>
+    <string name="launch_open">Kaydet ve aç</string>
+    <string name="host_permission_denied">Bazı Android izinleri verilmedi. Uygulamanın kurallar ekranından verebilirsin.</string>
+    <string name="vpn_warning">Bu bir VPN uygulaması. Sandbox içinde VPN desteklenmiyor, uygulama donabilir. Telefonuna normal şekilde kur.</string>
+    <string name="risk_vpn">VPN hizmeti (sandbox içinde desteklenmiyor)</string>
 </resources>

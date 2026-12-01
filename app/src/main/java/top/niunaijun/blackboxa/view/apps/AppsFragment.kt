@@ -6,7 +6,13 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import top.niunaijun.blackboxa.security.LaunchGate
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
@@ -47,6 +53,57 @@ class AppsFragment : Fragment() {
 
     private var actionSheet: BottomSheetDialog? = null
 
+    private var pendingLaunch: String? = null
+    private var preparingLaunch = false
+    private var launchSheet: BottomSheetDialog? = null
+
+    private val hostPermissions = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val packageName = pendingLaunch ?: return@registerForActivityResult
+        pendingLaunch = null
+        if (results.values.any { !it }) toast(R.string.host_permission_denied)
+        // A running process may not notice a new grant, so start it afresh.
+        BlackBoxCore.get().stopPackage(packageName, userID)
+        launchNow(packageName)
+    }
+
+    /** First-launch review, then any missing Android permissions, then the launch itself. */
+    private fun openApp(data: AppInfo) {
+        if (preparingLaunch || launchSheet?.isShowing == true || pendingLaunch != null) return
+        preparingLaunch = true
+        val context = requireContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val needs = withContext(Dispatchers.IO) {
+                LaunchGate.inspect(context.applicationContext, data.packageName, userID)
+            }
+            preparingLaunch = false
+            launchSheet = LaunchGate.review(
+                context, data.packageName, userID, data.name, needs
+            ) {
+                val missing = LaunchGate.missingHostPermissions(
+                    context, data.packageName, userID, needs
+                )
+                if (missing.isEmpty()) {
+                    launchNow(data.packageName)
+                } else {
+                    pendingLaunch = data.packageName
+                    hostPermissions.launch(missing)
+                }
+            }
+        }
+    }
+
+    private fun launchNow(packageName: String) {
+        try {
+            showLoading()
+            viewModel.launchApk(packageName, userID)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error launching app: ${e.message}")
+            hideLoading()
+        }
+    }
+
     companion object {
         private const val TAG = "AppsFragment"
         
@@ -64,6 +121,7 @@ class AppsFragment : Fragment() {
             viewModel =
                 ViewModelProvider(this, InjectionUtil.getAppsFactory()).get(AppsViewModel::class.java)
             userID = requireArguments().getInt("userID", 0)
+            pendingLaunch = savedInstanceState?.getString("pendingLaunch")
         } catch (e: Exception) {
             Log.e(TAG, "Error in onCreate: ${e.message}")
         }
@@ -153,13 +211,7 @@ class AppsFragment : Fragment() {
             itemTouchHelper.attachToRecyclerView(viewBinding.recyclerView)
 
             mAdapter.setItemClickListener { _, data, _ ->
-                try {
-                    showLoading()
-                    viewModel.launchApk(data.packageName, userID)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error launching app: ${e.message}")
-                    hideLoading()
-                }
+                openApp(data)
             }
 
             // Consumes the long press so that releasing it does not launch the app.
@@ -276,9 +328,17 @@ class AppsFragment : Fragment() {
         sheet.show()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("pendingLaunch", pendingLaunch)
+    }
+
     override fun onDestroyView() {
         actionSheet?.dismiss()
         actionSheet = null
+        launchSheet?.dismiss()
+        launchSheet = null
+        preparingLaunch = false
         super.onDestroyView()
     }
 

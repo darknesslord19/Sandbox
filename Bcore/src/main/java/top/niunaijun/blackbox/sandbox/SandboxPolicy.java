@@ -38,12 +38,27 @@ public final class SandboxPolicy {
         SMS("android.permission.READ_SMS", "android.permission.SEND_SMS",
                 "android.permission.RECEIVE_SMS"),
         CALL_LOG("android.permission.READ_CALL_LOG", "android.permission.WRITE_CALL_LOG"),
-        PHONE("android.permission.READ_PHONE_STATE", "android.permission.READ_PHONE_NUMBERS");
+        PHONE("android.permission.READ_PHONE_STATE", "android.permission.READ_PHONE_NUMBERS"),
+        MEDIA("android.permission.READ_EXTERNAL_STORAGE",
+                "android.permission.WRITE_EXTERNAL_STORAGE",
+                "android.permission.MANAGE_EXTERNAL_STORAGE",
+                "android.permission.READ_MEDIA_AUDIO",
+                "android.permission.READ_MEDIA_VIDEO",
+                "android.permission.READ_MEDIA_IMAGES",
+                "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+                "android.permission.ACCESS_MEDIA_LOCATION");
 
         private final String[] permissions;
 
         Group(String... permissions) {
             this.permissions = permissions;
+        }
+
+        public boolean covers(String permission) {
+            for (String candidate : permissions) {
+                if (candidate.equals(permission)) return true;
+            }
+            return false;
         }
     }
 
@@ -55,6 +70,8 @@ public final class SandboxPolicy {
     public long timeValue;
     /** Real epoch milliseconds when the date was chosen (used by TIME_SHIFTED). */
     public long timeAnchor;
+    /** True once the user has seen and confirmed this app's permissions. */
+    public boolean reviewed;
     public final EnumSet<Group> blocked = EnumSet.noneOf(Group.class);
 
     public static SandboxPolicy current() {
@@ -80,6 +97,7 @@ public final class SandboxPolicy {
             policy.timeMode = Integer.parseInt(p.getProperty("time.mode", "0"));
             policy.timeValue = Long.parseLong(p.getProperty("time.value", "0"));
             policy.timeAnchor = Long.parseLong(p.getProperty("time.anchor", "0"));
+            policy.reviewed = Boolean.parseBoolean(p.getProperty("reviewed", "false"));
             for (String name : p.getProperty("blocked", "").split(",")) {
                 for (Group g : Group.values()) {
                     if (g.name().equals(name)) policy.blocked.add(g);
@@ -101,6 +119,7 @@ public final class SandboxPolicy {
         p.setProperty("time.mode", String.valueOf(timeMode));
         p.setProperty("time.value", String.valueOf(timeValue));
         p.setProperty("time.anchor", String.valueOf(timeAnchor));
+        p.setProperty("reviewed", String.valueOf(reviewed));
         StringBuilder names = new StringBuilder();
         for (Group g : blocked) names.append(g.name()).append(',');
         p.setProperty("blocked", names.toString());
@@ -119,9 +138,7 @@ public final class SandboxPolicy {
 
     public boolean isPermissionBlocked(String permission) {
         for (Group g : blocked) {
-            for (String candidate : g.permissions) {
-                if (candidate.equals(permission)) return true;
-            }
+            if (g.covers(permission)) return true;
         }
         return false;
     }
@@ -132,6 +149,8 @@ public final class SandboxPolicy {
             case "com.android.contacts":
             case "icc":
                 return isBlocked(Group.CONTACTS);
+            case "media":
+                return isBlocked(Group.MEDIA);
             case "com.android.calendar":
                 return isBlocked(Group.CALENDAR);
             case "sms":

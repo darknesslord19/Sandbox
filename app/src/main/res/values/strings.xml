@@ -73,8 +73,8 @@
     <string name="time_shifted">Start at chosen date, clock keeps running (recommended)</string>
     <string name="time_frozen">Freeze at chosen date</string>
     <string name="time_note">A frozen clock can make some apps hang. Server-side time is not affected.</string>
-    <string name="sandbox_permission_title">Blocked permissions</string>
-    <string name="permission_note">This filter is not a security boundary: native code may get around it. Do not run untrusted APKs. For a hard block, also deny the permission to Dark Sandbox in Android settings.</string>
+    <string name="sandbox_permission_title">Permissions</string>
+    <string name="permission_note">Virtual apps share Dark Sandbox\'s Android permissions, so Android asks you in the name of Dark Sandbox. This filter is not a security boundary, especially for files: native code may get around it. Do not run untrusted APKs.</string>
     <string name="block_location">Location</string>
     <string name="block_camera">Camera</string>
     <string name="block_microphone">Microphone</string>
@@ -148,4 +148,14 @@
     <string name="report_virustotal">Check on VirusTotal</string>
     <string name="report_details_show">Show technical details</string>
     <string name="report_details_hide">Hide technical details</string>
+    <string name="permission_hint">On = the app may use it.</string>
+    <string name="block_media">Files, photos and media</string>
+    <string name="allow_all">Allow all</string>
+    <string name="deny_all">Turn all off</string>
+    <string name="android_settings">Android permission settings</string>
+    <string name="launch_hint">This app asks for the permissions below. They are off for safety. Turn on what it needs.</string>
+    <string name="launch_open">Save and open</string>
+    <string name="host_permission_denied">Some Android permissions were not granted. You can grant them from the app\'s rules screen.</string>
+    <string name="vpn_warning">This is a VPN app. VPN is not supported inside the sandbox and the app may freeze. Install it on your phone normally.</string>
+    <string name="risk_vpn">VPN service (not supported in the sandbox)</string>
 </resources>

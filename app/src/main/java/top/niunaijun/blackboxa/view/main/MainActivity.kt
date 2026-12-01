@@ -67,7 +67,9 @@ class MainActivity : LoadingActivity() {
             checkStoragePermission()
 
             
-            checkVpnPermission()
+            if (AppManager.mBlackBoxLoader.useVpnNetwork()) {
+                checkVpnPermission()
+            }
 
             try {
                 BlackBoxCore.get().onAfterMainActivityOnCreate(this)
@@ -149,13 +151,10 @@ class MainActivity : LoadingActivity() {
     private fun showStoragePermissionDialog() {
         try {
             MaterialDialog(this).show {
-                title(text = "Storage Permission Required")
-                message(
-                        text =
-                                "This app needs 'All Files Access' permission to properly run sandboxed apps. Without this permission, some apps may not work correctly.\n\nPlease grant permission in the next screen."
-                )
-                positiveButton(text = "Grant Permission") { openAllFilesAccessSettings() }
-                negativeButton(text = "Later") { Log.w(TAG, "User postponed storage permission") }
+                title(res = R.string.storage_title)
+                message(res = R.string.storage_message)
+                positiveButton(res = R.string.grant) { openAllFilesAccessSettings() }
+                negativeButton(res = R.string.later) { Log.w(TAG, "User postponed storage permission") }
                 cancelable(false)
             }
         } catch (e: Exception) {
@@ -359,16 +358,18 @@ class MainActivity : LoadingActivity() {
 
     private fun updateUserRemark(userId: Int) {
         try {
+            val fallback = getString(R.string.space_name, userId + 1)
             var remark =
-                    AppManager.mRemarkSharedPreferences.getString("Remark$userId", "User $userId")
+                    AppManager.mRemarkSharedPreferences.getString("Remark$userId", fallback)
             if (remark.isNullOrEmpty()) {
-                remark = "User $userId"
+                remark = fallback
             }
 
             viewBinding.toolbarLayout.toolbar.subtitle = remark
         } catch (e: Exception) {
             Log.e(TAG, "Error updating user remark: ${e.message}")
-            viewBinding.toolbarLayout.toolbar.subtitle = "User $userId"
+            viewBinding.toolbarLayout.toolbar.subtitle =
+                    getString(R.string.space_name, userId + 1)
         }
     }
 

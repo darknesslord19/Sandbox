@@ -3,7 +3,7 @@
     <string name="choose">Seç</string>
     <string name="choose_app">Uygulama seç</string>
     <string name="installed_app">Yüklü uygulamalar</string>
-    <string name="empty_empty">Boş</string>
+    <string name="empty_empty">Henüz uygulama yok</string>
     <string name="filter">Filtrele</string>
     <string name="setting">Ayarlar</string>
     <string name="done">Tamam</string>
@@ -43,7 +43,13 @@
     <string name="block_sms">SMS</string>
     <string name="block_call_log">Arama kaydı</string>
     <string name="block_phone">Telefon durumu ve numarası</string>
-    <string name="sandbox_save">Kaydet ve uygulamayı kapat</string>
+    <string name="sandbox_save">Kaydet</string>
     <string name="sandbox_saved">Kaydedildi. Sonraki açılışta uygulanır.</string>
     <string name="sandbox_save_failed">Kurallar kaydedilemedi</string>
+    <string name="add_app">Uygulama ekle</string>
+    <string name="space_name">Alan %d</string>
+    <string name="storage_title">Dosya erişimi</string>
+    <string name="storage_message">Bazı sanal uygulamaların düzgün çalışması için “Tüm dosyalara erişim” gerekebilir. Sonraki ekrandan izin verebilirsin.</string>
+    <string name="grant">İzin ver</string>
+    <string name="later">Sonra</string>
 </resources>

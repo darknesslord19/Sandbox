@@ -5,7 +5,7 @@
     <string name="choose_app">Choose App</string>
     <string name="installed_app">Installed App</string>
     <string name="installed_module">Installed Module</string>
-    <string name="empty_empty">Empty</string>
+    <string name="empty_empty">No apps yet</string>
     <string name="filter">Filter</string>
     <string name="open_source_path">Open Source</string>
     <string name="xp_setting">Xposed Setting</string>
@@ -83,7 +83,13 @@
     <string name="block_sms">SMS</string>
     <string name="block_call_log">Call log</string>
     <string name="block_phone">Phone state and number</string>
-    <string name="sandbox_save">Save and restart app</string>
+    <string name="sandbox_save">Save</string>
     <string name="sandbox_saved">Saved. Applies on next launch.</string>
     <string name="sandbox_save_failed">Could not save the rules</string>
+    <string name="add_app">Add app</string>
+    <string name="space_name">Space %d</string>
+    <string name="storage_title">File access</string>
+    <string name="storage_message">Some sandboxed apps need “All files access” to work correctly. You can grant it on the next screen.</string>
+    <string name="grant">Grant</string>
+    <string name="later">Later</string>
 </resources>

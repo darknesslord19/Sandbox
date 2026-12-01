@@ -42,6 +42,7 @@ class SandboxSettingsActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         title = intent.getStringExtra(EXTRA_NAME) ?: pkg
+        supportActionBar?.setSubtitle(R.string.sandbox_rules)
 
         policy = SandboxPolicy.load(packageId, userId)
         if (policy.timeMode != SandboxPolicy.TIME_REAL) chosen.timeInMillis = policy.timeValue
@@ -68,7 +69,11 @@ class SandboxSettingsActivity : AppCompatActivity() {
             view.isSaveEnabled = false
             view.isChecked = savedInstanceState?.getBoolean(group.name)
                 ?: policy.isBlocked(group)
-            view.minHeight = (48 * resources.displayMetrics.density).toInt()
+            val density = resources.displayMetrics.density
+            view.minHeight = (56 * density).toInt()
+            view.textSize = 15f
+            view.setCompoundDrawablesRelativeWithIntrinsicBounds(icon(group), 0, 0, 0)
+            view.compoundDrawablePadding = (16 * density).toInt()
             binding.permissions.addView(view)
             switches[group] = view
         }
@@ -152,6 +157,17 @@ class SandboxSettingsActivity : AppCompatActivity() {
         BlackBoxCore.get().stopPackage(packageId, userId)
         toast(R.string.sandbox_saved)
         finish()
+    }
+
+    private fun icon(group: SandboxPolicy.Group) = when (group) {
+        SandboxPolicy.Group.LOCATION -> R.drawable.ic_sb_location
+        SandboxPolicy.Group.CAMERA -> R.drawable.ic_sb_camera
+        SandboxPolicy.Group.MICROPHONE -> R.drawable.ic_sb_mic
+        SandboxPolicy.Group.CONTACTS -> R.drawable.ic_sb_contacts
+        SandboxPolicy.Group.CALENDAR -> R.drawable.ic_sb_calendar
+        SandboxPolicy.Group.SMS -> R.drawable.ic_sb_sms
+        SandboxPolicy.Group.CALL_LOG -> R.drawable.ic_sb_call_log
+        SandboxPolicy.Group.PHONE -> R.drawable.ic_sb_phone
     }
 
     private fun label(group: SandboxPolicy.Group) = when (group) {

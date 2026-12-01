@@ -3,7 +3,11 @@
         xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
         android:orientation="horizontal"
-        android:padding="8dp"
+        android:padding="14dp"
+        android:background="@drawable/bg_choice"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="8dp"
         android:layout_height="wrap_content">
 
 
@@ -22,7 +26,7 @@
                 android:layout_height="24dp"
                 android:layout_gravity="top|start"
                 android:visibility="invisible"
-                app:bg_color="@color/primary"
+                app:bg_color="@color/accent"
                 app:position="left_top"
                 app:text="*"
                 app:side_length="22dp" />
@@ -45,6 +49,8 @@
 
         <TextView
                 android:id="@+id/packageName"
+                android:textColor="@color/secondary_text"
+                android:textSize="12sp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
     </LinearLayout>

@@ -1,14 +1,11 @@
 package top.niunaijun.blackboxa.view.apps
 
-import android.graphics.Point
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.PopupMenu
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -16,6 +13,9 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import cbfg.rvadapter.RVAdapter
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import top.niunaijun.blackboxa.databinding.SheetAppActionsBinding
 import com.afollestad.materialdialogs.MaterialDialog
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackboxa.R
@@ -44,7 +44,7 @@ class AppsFragment : Fragment() {
 
     private val viewBinding: FragmentAppsBinding by inflate()
 
-    private var popupMenu: PopupMenu? = null
+    private var actionSheet: BottomSheetDialog? = null
 
     companion object {
         private const val TAG = "AppsFragment"
@@ -82,7 +82,7 @@ class AppsFragment : Fragment() {
             viewBinding.recyclerView.adapter = mAdapter
             
             
-            val layoutManager = GridLayoutManager(requireContext(), 4)
+            val layoutManager = GridLayoutManager(requireContext(), 3)
             layoutManager.isItemPrefetchEnabled = true
             layoutManager.initialPrefetchItemCount = 8
             viewBinding.recyclerView.layoutManager = layoutManager
@@ -118,6 +118,9 @@ class AppsFragment : Fragment() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     try {
                         super.onScrolled(recyclerView, dx, dy)
+                        if (abs(dy) > 10) {
+                            (activity as? MainActivity)?.showFloatButton(dy < 0)
+                        }
                         
                         if (Math.abs(dy) > 100) {
                             
@@ -134,14 +137,16 @@ class AppsFragment : Fragment() {
                 }
             })
 
-            val touchCallBack = AppsTouchCallBack { from, to ->
+            val touchCallBack = AppsTouchCallBack({ from, to ->
                 try {
                     onItemMove(from, to)
                     viewModel.updateSortLiveData.postValue(true)
                 } catch (e: Exception) {
                     Log.e(TAG, "Error in touch callback: ${e.message}")
                 }
-            }
+            }, { position ->
+                mAdapter.getItems().getOrNull(position)?.let { showActions(it) }
+            })
 
             val itemTouchHelper = ItemTouchHelper(touchCallBack)
             itemTouchHelper.attachToRecyclerView(viewBinding.recyclerView)
@@ -156,8 +161,8 @@ class AppsFragment : Fragment() {
                 }
             }
 
-            interceptTouch()
-            setOnLongClick()
+            // Consumes the long press so that releasing it does not launch the app.
+            mAdapter.setItemLongClickListener { _, _, _ -> }
             return viewBinding.root
         } catch (e: Exception) {
             Log.e(TAG, "Error in onCreateView: ${e.message}")
@@ -197,99 +202,6 @@ class AppsFragment : Fragment() {
     }
 
     
-    private fun interceptTouch() {
-        try {
-            val point = Point()
-            var isScrolling = false
-            var scrollStartTime = 0L
-            
-            viewBinding.recyclerView.setOnTouchListener { _, e ->
-                try {
-                    when (e.action) {
-                        MotionEvent.ACTION_DOWN -> {
-                            
-                            isScrolling = false
-                            scrollStartTime = System.currentTimeMillis()
-                            point.set(0, 0)
-                        }
-                        
-                        MotionEvent.ACTION_UP -> {
-                            val scrollDuration = System.currentTimeMillis() - scrollStartTime
-                            
-                            
-                            if (!isScrolling && !isMove(point, e) && scrollDuration < 500) {
-                                try {
-                                    popupMenu?.show()
-                                } catch (e: Exception) {
-                                    Log.e(TAG, "Error showing popup menu: ${e.message}")
-                                }
-                            }
-                            
-                            popupMenu = null
-                            point.set(0, 0)
-                            isScrolling = false
-                        }
-
-                        MotionEvent.ACTION_MOVE -> {
-                            if (point.x == 0 && point.y == 0) {
-                                point.x = e.rawX.toInt()
-                                point.y = e.rawY.toInt()
-                            }
-                            
-                            
-                            if (isMove(point, e)) {
-                                isScrolling = true
-                                popupMenu?.dismiss()
-                            }
-                            
-                            
-                            isDownAndUp(point, e)
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error in touch listener: ${e.message}")
-                }
-                return@setOnTouchListener false
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error in interceptTouch: ${e.message}")
-        }
-    }
-
-    private fun isMove(point: Point, e: MotionEvent): Boolean {
-        return try {
-            val max = 40
-
-            val x = point.x
-            val y = point.y
-
-            val xU = abs(x - e.rawX)
-            val yU = abs(y - e.rawY)
-            xU > max || yU > max
-        } catch (e: Exception) {
-            Log.e(TAG, "Error in isMove: ${e.message}")
-            false
-        }
-    }
-
-    private fun isDownAndUp(point: Point, e: MotionEvent) {
-        try {
-            val min = 10
-            val y = point.y
-            val yU = y - e.rawY
-
-            if (abs(yU) > min) {
-                try {
-                    (requireActivity() as? MainActivity)?.showFloatButton(yU < 0)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error showing/hiding float button: ${e.message}")
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error in isDownAndUp: ${e.message}")
-        }
-    }
-
     private fun onItemMove(fromPosition: Int, toPosition: Int) {
         try {
             
@@ -332,57 +244,43 @@ class AppsFragment : Fragment() {
         }
     }
 
-    private fun setOnLongClick() {
-        try {
-            mAdapter.setItemLongClickListener { view, data, _ ->
-                try {
-                    popupMenu = PopupMenu(requireContext(),view).also {
-                        it.inflate(R.menu.app_menu)
-                        it.setOnMenuItemClickListener { item ->
-                            try {
-                                when (item.itemId) {
-                                    R.id.app_remove -> {
-                                        if (data.isXpModule) {
-                                            toast(R.string.uninstall_module_toast)
-                                        } else {
-                                            unInstallApk(data)
-                                        }
-                                    }
+    private fun showActions(data: AppInfo) {
+        if (!isAdded || actionSheet?.isShowing == true) return
+        val sheet = BottomSheetDialog(requireContext())
+        val view = SheetAppActionsBinding.inflate(layoutInflater)
+        view.sheetIcon.setImageDrawable(data.icon)
+        view.sheetName.text = data.name
+        view.sheetPackage.text = data.packageName
 
-                                    R.id.app_sandbox -> {
-                                        SandboxSettingsActivity.start(
-                                            requireContext(), data.packageName, data.name, userID
-                                        )
-                                    }
-
-                                    R.id.app_clear -> {
-                                        clearApk(data)
-                                    }
-
-                                    R.id.app_stop -> {
-                                        stopApk(data)
-                                    }
-
-                                    R.id.app_shortcut -> {
-                                        ShortcutUtil.createShortcut(requireContext(), userID, data)
-                                    }
-                                }
-                                return@setOnMenuItemClickListener true
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Error in menu item click: ${e.message}")
-                                return@setOnMenuItemClickListener false
-                            }
-                        }
-                        it.show()
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error in long click: ${e.message}")
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error in setOnLongClick: ${e.message}")
+        fun action(target: View, block: () -> Unit) = target.setOnClickListener {
+            sheet.dismiss()
+            block()
         }
+        action(view.actionRules) {
+            SandboxSettingsActivity.start(requireContext(), data.packageName, data.name, userID)
+        }
+        action(view.actionShortcut) {
+            ShortcutUtil.createShortcut(requireContext(), userID, data)
+        }
+        action(view.actionStop) { stopApk(data) }
+        action(view.actionClear) { clearApk(data) }
+        action(view.actionRemove) {
+            if (data.isXpModule) toast(R.string.uninstall_module_toast) else unInstallApk(data)
+        }
+
+        sheet.setContentView(view.root)
+        sheet.behavior.skipCollapsed = true
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        actionSheet = sheet
+        sheet.show()
     }
+
+    override fun onDestroyView() {
+        actionSheet?.dismiss()
+        actionSheet = null
+        super.onDestroyView()
+    }
+
     
     private fun initData() {
         try {

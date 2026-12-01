@@ -4,8 +4,13 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import android.util.Log
 
-class AppsTouchCallBack(private val onMoveBlock: (from: Int, to: Int) -> Unit) :
-    ItemTouchHelper.Callback() {
+class AppsTouchCallBack(
+    private val onMoveBlock: (from: Int, to: Int) -> Unit,
+    private val onHold: (position: Int) -> Unit
+) : ItemTouchHelper.Callback() {
+
+    private var held = false
+    private var moved = false
 
     companion object {
         private const val TAG = "AppsTouchCallBack"
@@ -46,6 +51,7 @@ class AppsTouchCallBack(private val onMoveBlock: (from: Int, to: Int) -> Unit) :
                 false
             } else {
                 
+                moved = true
                 onMoveBlock(fromPosition, toPosition)
                 true
             }
@@ -66,6 +72,8 @@ class AppsTouchCallBack(private val onMoveBlock: (from: Int, to: Int) -> Unit) :
             when (actionState) {
                 ItemTouchHelper.ACTION_STATE_DRAG -> {
                     
+                    held = true
+                    moved = false
                     viewHolder?.itemView?.alpha = 0.8f
                 }
                 ItemTouchHelper.ACTION_STATE_IDLE -> {
@@ -83,6 +91,10 @@ class AppsTouchCallBack(private val onMoveBlock: (from: Int, to: Int) -> Unit) :
             super.clearView(recyclerView, viewHolder)
             
             viewHolder.itemView.alpha = 1.0f
+            val position = viewHolder.bindingAdapterPosition
+            val openMenu = held && !moved && position != RecyclerView.NO_POSITION
+            held = false
+            if (openMenu) recyclerView.post { onHold(position) }
         } catch (e: Exception) {
             Log.e(TAG, "Error in clearView: ${e.message}")
         }

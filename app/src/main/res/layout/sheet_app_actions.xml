@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_handle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="18dp">
+
+        <ImageView
+            android:id="@+id/sheet_icon"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/sheet_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/primary_text"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/sheet_package"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="middle"
+                android:maxLines="1"
+                android:textColor="@color/secondary_text"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/outline" />
+
+    <TextView android:id="@+id/action_rules" style="@style/SheetAction"
+        android:drawableStart="@drawable/ic_sb_shield" android:text="@string/sandbox_rules" />
+
+    <TextView android:id="@+id/action_shortcut" style="@style/SheetAction"
+        android:drawableStart="@drawable/ic_sb_shortcut" android:text="@string/app_shortcut" />
+
+    <TextView android:id="@+id/action_stop" style="@style/SheetAction"
+        android:drawableStart="@drawable/ic_sb_stop" android:text="@string/app_stop" />
+
+    <TextView android:id="@+id/action_clear" style="@style/SheetAction"
+        android:drawableStart="@drawable/ic_sb_clean" android:text="@string/app_clear" />
+
+    <TextView android:id="@+id/action_remove" style="@style/SheetAction"
+        android:drawableStart="@drawable/ic_sb_delete" android:text="@string/app_remove"
+        android:textColor="@color/danger" />
+</LinearLayout>
